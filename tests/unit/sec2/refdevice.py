@@ -255,3 +255,65 @@ class RefDevice:  # pylint: disable=too-many-instance-attributes
                 self.claim_mode = False
             p.clear()
             self._queue.extend(wire.fragment(0x55, sub, b"", 20))
+
+
+class ClaimPeer(RefDevice):
+    """Logical BLE claim events up to commit, then the ordinary SEC2 transport."""
+
+    def __init__(self, *, eligible_at: int = 0) -> None:
+        super().__init__()
+        self.now = 0
+        self.eligible_at = eligible_at
+        self.phase = "idle"
+        self.expiry = 0
+        self.attempts = 0
+        self.events: list[str] = []
+
+    def advance(self, seconds: int) -> None:
+        assert seconds >= 0
+        self.now += seconds
+        if self.phase == "waiting" and self.now >= self.expiry:
+            self.phase = "expired"
+            self.shown_code = None
+
+    def start(self) -> bool:
+        assert self.is_connected and self.phase == "idle"
+        self.events.append("start")
+        if self.now < self.eligible_at:
+            self.events.append("refused")
+            return False
+        self.phase = "drawing"
+        self.events.append("draw")
+        return True
+
+    def panel_complete(self) -> None:
+        assert self.is_connected and self.phase == "drawing"
+        self.shown_code = "012345"
+        self.phase = "waiting"
+        self.expiry = self.now + 120
+        self.events.append("ready")
+
+    def submit(self, digits: str) -> bytes | None:
+        assert self.is_connected and self.phase == "waiting"
+        self.attempts += 1
+        if digits == self.shown_code:
+            self.phase = "proved"
+            self.events.append("proved")
+            return bytes(range(16))
+        if self.attempts == 3:
+            self.phase = "failed"
+            self.shown_code = None
+            self.events.append("failed")
+        else:
+            self.expiry = max(self.expiry, self.now + 32)
+            self.events.append(f"retry-{3 - self.attempts}")
+        return None
+
+    def commit(self, *, lose_receipt: bool = False) -> None:
+        assert self.is_connected and self.phase == "proved"
+        self.k_dev = bytes(range(16))
+        self.shown_code = None
+        self.phase = "owned"
+        self.events.append("commit")
+        if not lose_receipt:
+            self.events.append("receipt")

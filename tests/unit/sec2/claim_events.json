@@ -1,0 +1,110 @@
+{
+  "success": [
+    "select",
+    "start",
+    "draw",
+    "ready",
+    "enter",
+    "claim",
+    "proved",
+    "staged",
+    "commit",
+    "receipt",
+    "verified"
+  ],
+  "two-typos": [
+    "select",
+    "start",
+    "draw",
+    "ready",
+    "enter",
+    "claim",
+    "retry-2",
+    "enter",
+    "claim",
+    "retry-1",
+    "enter",
+    "claim",
+    "proved",
+    "staged",
+    "commit",
+    "receipt",
+    "verified"
+  ],
+  "exhausted": [
+    "select",
+    "start",
+    "draw",
+    "ready",
+    "enter",
+    "claim",
+    "retry-2",
+    "enter",
+    "claim",
+    "retry-1",
+    "enter",
+    "claim",
+    "failed"
+  ],
+  "reselect": [
+    "select",
+    "start",
+    "refused",
+    "eligible",
+    "reselect",
+    "start",
+    "draw",
+    "ready",
+    "enter",
+    "claim",
+    "retry-2",
+    "enter",
+    "claim",
+    "retry-1",
+    "enter",
+    "claim",
+    "proved",
+    "staged",
+    "commit",
+    "receipt",
+    "verified"
+  ],
+  "lost-receipt": [
+    "select",
+    "start",
+    "draw",
+    "ready",
+    "enter",
+    "claim",
+    "proved",
+    "staged",
+    "commit",
+    "ready-to-verify",
+    "verified"
+  ],
+  "reconnect": [
+    "select",
+    "start",
+    "draw",
+    "ready",
+    "enter",
+    "claim",
+    "proved",
+    "staged",
+    "commit",
+    "reconnect",
+    "verified"
+  ],
+  "proxy": [
+    "select",
+    "unsupported"
+  ],
+  "unknown": [
+    "select",
+    "unsupported"
+  ],
+  "locked": [
+    "select",
+    "unsupported"
+  ]
+}
