@@ -269,6 +269,12 @@ class ClaimPeer(RefDevice):
         self.attempts = 0
         self.events: list[str] = []
 
+    async def disconnect(self) -> None:
+        await super().disconnect()
+        if self.phase in ("drawing", "waiting", "proved"):
+            self.shown_code = None
+            self.phase = "cancelled"
+
     def advance(self, seconds: int) -> None:
         assert seconds >= 0
         self.now += seconds
@@ -297,6 +303,7 @@ class ClaimPeer(RefDevice):
         assert self.is_connected and self.phase == "waiting"
         self.attempts += 1
         if digits == self.shown_code:
+            self.shown_code = None
             self.phase = "proved"
             self.events.append("proved")
             return bytes(range(16))
@@ -312,7 +319,6 @@ class ClaimPeer(RefDevice):
     def commit(self, *, lose_receipt: bool = False) -> None:
         assert self.is_connected and self.phase == "proved"
         self.k_dev = bytes(range(16))
-        self.shown_code = None
         self.phase = "owned"
         self.events.append("commit")
         if not lose_receipt:
